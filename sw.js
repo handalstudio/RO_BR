@@ -1,4 +1,4 @@
-const CACHE = 'RO_MS-v1.0.0';
+const CACHE = 'RO_MS-v1.1.0';
 const ASSETS = [
   './',
   './index.html',
@@ -12,7 +12,11 @@ const ASSETS = [
   './core-settings.js',
   './core-wa.js',
   './core-pin.js',
-  './core-export.js'
+  './core-export.js',
+  './core-db.js',
+  './core-roster.js',
+  './core-ledger.js',
+  './core-backup.js'
 ];
 
 // Install: cache semua aset inti
@@ -32,8 +36,6 @@ self.addEventListener('activate', e => {
 });
 
 // Fetch: cache-first untuk aset lokal, network-first (dengan cache fallback) untuk eksternal
-// (mis. Google Fonts, ikon Flaticon CDN — lihat spec §13: dipasang via CDN, jadi
-//  perlu sempat online sekali agar ikon ikut tersimpan dan tetap tampil saat offline)
 self.addEventListener('fetch', e => {
   const url = new URL(e.request.url);
   if (url.origin === location.origin) {
@@ -45,8 +47,6 @@ self.addEventListener('fetch', e => {
       }).catch(() => caches.match('./index.html')))
     );
   } else {
-    // Aset eksternal (font, ikon Flaticon): coba network dulu, simpan ke cache bila sukses,
-    // fallback ke cache bila offline/gagal
     e.respondWith(
       fetch(e.request).then(res => {
         const copy = res.clone();
